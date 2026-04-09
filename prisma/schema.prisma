@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id          String      @id @default(cuid())
+  address     String      @unique
+  chainId     Int
+  displayName String?
+  walletLabel String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  lastLoginAt DateTime?
+  assets      UserAsset[]
+}
+
+model UserAsset {
+  id              String   @id @default(cuid())
+  userId          String
+  assetId         String
+  sourceAssetId   String
+  title           String
+  author          String
+  creatorId       String
+  creatorName     String
+  price           String
+  currency        String
+  category        String
+  description     String
+  coverImage      String
+  version         String
+  ownershipStatus String   @default("active")
+  clonedFrom      String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, assetId])
+  @@index([userId, createdAt])
+}
